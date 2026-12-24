@@ -65,7 +65,7 @@ export default function HomePage() {
       </main>
 
       <p className="mt-3 max-sm:text-sm">
-        <SofaIcon className="inline-block text-2xl text-primary-500 dark:text-coral ml-1" />
+        <SofaIcon className="inline-block text-2xl text-primary-500 dark:text-zinc-200 ml-1" />
         بخش های سالن
       </p>
       <section className="py-3 flex sm:gap-2.5 gap-2 overflow-auto [&>div]:p-2 [&>div]:min-w-28 [&>div]:h-48 [&>div]:sm:min-w-30 [&>div]:sm:h-52 [&>div]:rounded-xl [&>div]:bg-zinc-100 dark:[&>div]:bg-night-900 [&>div]:relative [&>div]:grid [&>div]:place-content-center [&>div]:overflow-hidden [&>div]:border [&>div]:border-zinc-200 dark:[&>div]:border-night-700">
