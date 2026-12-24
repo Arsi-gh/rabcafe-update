@@ -73,22 +73,21 @@ export function SunIcon({ className, ...props }) {
 // Tabler "arrow-up" (outline) — floating back-to-top button.
 export function ArrowUpIcon({ className, ...props }) {
   return (
-    <svg
-      {...svgBase}
+    <svg 
+    {...svgBase}
       stroke="currentColor"
-      fill="none"
-      strokeWidth="2"
-      viewBox="0 0 24 24"
+      fill="currentColor"
+      strokeWidth="1"
+      
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
       className={className}
       {...props}
     >
-      <path d="M12 5l0 14" />
-      <path d="M18 11l-6 -6" />
-      <path d="M6 11l6 -6" />
+      <path d="M9.47 6.47a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 1 1-1.06 1.06L10 8.06l-3.72 3.72a.75.75 0 0 1-1.06-1.06l4.25-4.25Z"/>
     </svg>
+
   );
 }
 

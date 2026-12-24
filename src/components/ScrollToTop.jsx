@@ -53,7 +53,7 @@ export default function ScrollToTop() {
           title="بازگشت به بالا"
           aria-hidden={!visible}
           tabIndex={visible ? 0 : -1}
-          className={`size-11 rounded-full grid place-content-center cursor-pointer border shadow-lg shadow-wine/25 dark:shadow-black/50 transition-all duration-300 ease-out motion-reduce:transition-none ${
+          className={`size-10 rounded-full grid place-content-center cursor-pointer border shadow-lg shadow-wine/25 dark:shadow-black/50 transition-all duration-300 ease-out motion-reduce:transition-none ${
             visible
               ? 'pointer-events-auto opacity-100 translate-y-0 scale-100'
               : 'pointer-events-none opacity-0 translate-y-3 scale-90'
