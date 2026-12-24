@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "postbuild": "node scripts/netlify-comment-guard.mjs",
     "start": "serve out"
   },
   "dependencies": {

@@ -17,6 +17,7 @@ The site is fully static, so `next.config.mjs` sets `output: 'export'` and `npm 
 
 - On Netlify, connect the GitHub repository (`Arsi-gh/rabcafe-update`) so Netlify runs the build. **Do not use drag-and-drop / Netlify Drop on the source folder**: Drop publishes the uploaded files as-is without building, which serves the raw repo (`/package.json` etc.) and makes `/` a 404.
 - If the site is already linked to the repo, make sure the build settings are: build command `npm run build`, publish directory `out` (the values in `netlify.toml`), then trigger a new deploy.
+- `npm run postbuild` runs `scripts/netlify-comment-guard.mjs`. Netlify adds a promotional HTML comment right after `<meta charset>` on free `.netlify.app` sites at serve time; in a React 19 / Next.js App Router document that extra node in `<head>` breaks hydration (React error #418) and makes the pre-paint `dark` class get dropped. The guard injects a tiny synchronous cleanup script at the start of `<head>` that removes the injected comment (and its surrounding whitespace text node) before Next.js hydrates. Without it the live site looks fine in light mode but logs hydration errors and loses the saved dark theme on reload. Remove this step only if the site moves off Netlify (or onto a custom domain/plan where the comment is not injected).
 
 ## Structure
 
