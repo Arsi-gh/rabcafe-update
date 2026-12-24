@@ -8,8 +8,15 @@ Pixel-faithful rebuild of <https://rabcafe.ir/> (`/` and `/menu`) with **Next.js
 npm install
 npm run dev      # http://localhost:3000
 # or
-npm run build && npm start
+npm run build && npm start   # serves the static export from out/ on :3000
 ```
+
+## Deploy (Netlify)
+
+The site is fully static, so `next.config.mjs` sets `output: 'export'` and `npm run build` writes the deployable site to `out/` (`index.html`, `menu.html`, `_next/`, `images/`, `fonts/`). `netlify.toml` pins the build command (`npm run build`), the publish directory (`out`) and Node 22.
+
+- On Netlify, connect the GitHub repository (`Arsi-gh/rabcafe-update`) so Netlify runs the build. **Do not use drag-and-drop / Netlify Drop on the source folder**: Drop publishes the uploaded files as-is without building, which serves the raw repo (`/package.json` etc.) and makes `/` a 404.
+- If the site is already linked to the repo, make sure the build settings are: build command `npm run build`, publish directory `out` (the values in `netlify.toml`), then trigger a new deploy.
 
 ## Structure
 
@@ -17,12 +24,12 @@ npm run build && npm start
 public/
   images/            original images (home sections + menu items)
   fonts/             IRANYekanX + Azar (same files the live site uses)
+app/
+  layout.js        <html lang="fa-ir" dir="rtl">, body classes, global overlays provider
+  globals.css      Tailwind v4 entry + @font-face + the original base rules
+  page.js          home page (/)
+  menu/page.js     menu page (/menu)
 src/
-  app/
-    layout.js        <html lang="fa-ir" dir="rtl">, body classes, global overlays provider
-    globals.css      Tailwind v4 entry + @font-face + the original base rules
-    page.js          home page (/)
-    menu/page.js     menu page (/menu)
   components/
     Header.jsx       hamburger / logo / theme toggle
     Modals.jsx       search panel, side drawer, category bottom sheet + shared state
