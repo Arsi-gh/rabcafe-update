@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+/* Class-based dark mode (the toggle adds/removes `dark` on <html>). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Dark theme palette (warm charcoal surfaces + coral accent), taken from the
+   reference dark design. Only used through `dark:` utilities. */
+@theme {
+  --color-night-950: #171615;
+  --color-night-900: #211f1e;
+  --color-night-850: #1d1b1a;
+  --color-night-800: #292725;
+  --color-night-750: #3b2726;
+  --color-night-700: #373330;
+  --color-night-600: #4e3433;
+  --color-night-400: #8c8b8b;
+  --color-night-300: #dbd6d0;
+  --color-night-200: #f2f2ef;
+  --color-coral: #d26366;
+  /* Wine accent used by the light-theme category pills (active fill + icons). */
+  --color-wine: #921f1c;
+}
+
+/* Fonts (same files the original site serves from /fonts). */
+@font-face {
+  font-family: IRANYekanX;
+  font-style: normal;
+  font-weight: 400;
+  src: url(/fonts/IRANYekanX-Regular.woff) format("woff"),
+    url(/fonts/IRANYekanX-Regular.woff2) format("woff2");
+}
+@font-face {
+  font-family: Azar;
+  font-style: normal;
+  font-weight: 400;
+  font-stretch: 100%;
+  src: url(/fonts/azar/Azar.woff) format("woff"),
+    url(/fonts/azar/Azar.woff2) format("woff2");
+}
+
+/* Base additions from the original stylesheet. */
+@layer base {
+  body {
+    color: var(--color-neutral-700);
+    overflow-x: hidden;
+  }
+  .font-azar {
+    font-family: Azar;
+  }
+}
+
+html,
+body {
+  scroll-behavior: smooth;
+  font-family: IRANYekanX;
+}
+
+/* Theme surface (html covers the area outside the centered body column). */
+html {
+  background-color: #fff;
+  transition: background-color 0.3s ease;
+}
+html.dark {
+  background-color: var(--color-night-950);
+  color-scheme: dark;
+}
+
+/* Temporary class applied by ThemeToggle only while switching themes: every
+   element that changes color fades smoothly, then the class is removed so
+   regular hover/route animations are unaffected. Only paint properties are
+   transitioned (no layout properties). */
+.theme-transition,
+.theme-transition body,
+.theme-transition *,
+.theme-transition *::before,
+.theme-transition *::after {
+  transition-property: background-color, border-color, color, fill, stroke,
+    box-shadow, opacity, filter, transform, rotate, scale, translate;
+  transition-duration: 300ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-delay: 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-transition,
+  .theme-transition body,
+  .theme-transition *,
+  .theme-transition *::before,
+  .theme-transition *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media only screen and (min-width: 1000px) {
+  ::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #f1f1f1;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #b9b9b9;
+    border-radius: 100rem;
+  }
+  .dark ::-webkit-scrollbar-track {
+    background: var(--color-night-900);
+  }
+  .dark ::-webkit-scrollbar-thumb {
+    background: var(--color-night-700);
+  }
+}
+
+.scroll-tag {
+  scroll-margin-top: 170px;
+}
+
+.hidden-overflow {
+  overflow: hidden;
+}
+
+@media only screen and (max-width: 550px) {
+  .scroll-tag {
+    scroll-margin-top: 170px;
+  }
+  ::-webkit-scrollbar {
+    display: none;
+  }
+  ::-webkit-scrollbar-track {
+    display: none;
+  }
+  ::-webkit-scrollbar-thumb {
+    display: none;
+  }
+}

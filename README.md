@@ -1,0 +1,93 @@
+# RÁB CAFÉ — رَّب کافه (rebuild)
+
+Pixel-faithful rebuild of <https://rabcafe.ir/> (`/` and `/menu`) with **Next.js (App Router, plain JavaScript)** and **Tailwind CSS v4**. No TypeScript, no added or changed content, no extra features.
+
+## Run
+
+```bash
+npm install
+npm run dev      # http://localhost:3000
+# or
+npm run build && npm start
+```
+
+## Structure
+
+```
+public/
+  images/            original images (home sections + menu items)
+  fonts/             IRANYekanX + Azar (same files the live site uses)
+src/
+  app/
+    layout.js        <html lang="fa-ir" dir="rtl">, body classes, global overlays provider
+    globals.css      Tailwind v4 entry + @font-face + the original base rules
+    page.js          home page (/)
+    menu/page.js     menu page (/menu)
+  components/
+    Header.jsx       hamburger / logo / theme toggle
+    Modals.jsx       search panel, side drawer, category bottom sheet + shared state
+    MenuNav.jsx      sticky menu nav (back, search, grid button, scroll-spy category row)
+    MenuItem.jsx     category heading + menu cards
+    Footer.jsx       shared footer
+    Icons.jsx        exact SVG icons of the original site
+  data/
+    menuData.js      13 categories + 83 items (names, prices, options, descriptions, images)
+    categoryIcons.js 13 category SVG icons + labels extracted from the original nav markup
+  lib/format.js      latin → Persian digit conversion for prices
+```
+
+## Fidelity notes
+
+- Every page reuses the original class names, DOM order, text, hrefs, alts and image files. `globals.css` reproduces the original fonts, scrollbar, `.scroll-tag`, `.hidden-overflow` and body rules.
+- Overlay behaviour is identical to the original bundle: overlays stay mounted and animate via classes; the search panel focuses its input on open and filters non-category items once the query is longer than 2 characters (`برای جست و جو حداقل ۳ کاراکتر وارد کنید` → results → `محصولی یافت نشد`); the drawer closes via backdrop/X/link click; the bottom sheet closes via backdrop/X and routes to `/menu#<category>`; body gets `hidden-overflow` while any overlay is open.
+- Original quirks were kept on purpose: `text-primary-500` (undefined in the original CSS), `target="، blanck"`, the literal `obj` class, Persian digits in prices, duplicated insta tile, etc.
+- The original site loads images through Next's image optimizer. Here the untouched source images are served directly, so a handful of pixels differ from re-encoded/resized versions (confirmed by the pixel comparison below).
+- Not replicated: the `bprogress` top route-progress bar (a transient overlay from the original setup). With local, instant route transitions it is not observable.
+
+## Header & theme toggle
+
+- The header search button was replaced by a single light/dark theme toggle (sun icon while light is active, moon icon while dark is active). Clicking switches the theme, swaps the icon and persists the choice in `localStorage` (`theme` = `dark` | `light`); a small inline script in `layout.js` applies a saved dark theme before first paint. Other open tabs stay in sync via the `storage` event.
+- Search is still reachable from the sticky menu nav on `/menu` (the search overlay itself is unchanged).
+- Theme switching is optimized: a temporary `theme-transition` class is added to `<html>` only for the ~300ms switch (transitioning paint properties like colors, borders, fills, filters, opacity and icon transforms), then removed so normal interactions stay instant. Only properties that actually change are transitioned (no layout properties), and `prefers-reduced-motion` disables the animations. The sun/moon icons crossfade, rotate and scale.
+- Menu item photos (and search result thumbnails) get a flat low-opacity dark layer (`bg-black/20`) over the picture, **only in dark mode** (no overlay in light mode, no gradient).
+- Dark mode is class-based (`@custom-variant dark` + `dark` on `<html>`) and uses the warm charcoal + coral palette from the reference design (registered as `night-*` / `coral` tokens in `@theme`):
+  - page surface `#171615` (`night-950`)
+  - nav / top bar `#1d1b1a` (`night-850`), cards & footer panel `#211f1e` (`night-900`)
+  - idle pills, chips, inputs, fallback tiles `#292725` (`night-800`)
+  - active category pill `#3b2726` (`night-750`) with coral border and coral label
+  - borders & dividers `#373330` (`night-700`), fallback tile border `#4e3433` (`night-600`)
+  - primary text `#dbd6d0` (`night-300`), muted text `#8c8b8b` (`night-400`), bright text `#f2f2ef` (`night-200`)
+  - red accents (prices, squares, icons, slashes) `#d26366` (`coral`)
+  - black logo marks inverted, map embed hue-rotated dark, dark scrollbars. Light mode is visually unchanged (except the header icon).
+
+## Category row sync
+
+- Category pill styling: idle pills are soft `zinc-50` pills with a `zinc-200` border, dark label and wine-red icon; the **active pill in light mode is a solid wine-red fill (`#921f1c`) with white label and icon** (per the provided reference). In dark mode the active pill stays warm maroon (`night-750`) with coral border/label/icon. The wine accent is registered as `--color-wine` and also used for the light-theme category icons (nav row and bottom sheet).
+- The **bottom sheet (categories modal)** uses the same pill classes. Its button for the currently active category (matching the scroll-spy / selected category, kept in `ModalsProvider`'s `activeCategory`) gets the active style: wine fill + white label/icon in light, maroon + coral in dark, with `aria-current="true"`. So scrolling the menu and reopening the sheet shows where you are, and picking a category moves the highlight.
+- The sticky horizontal category row follows the active category both ways:
+  - When the user **clicks a category pill** (including a partially clipped one at the edge of the row), the row glides horizontally so that pill is centered in view while the page scrolls to its section. Picking a category in the **bottom sheet** does the same via the shared `selectCategory` state in `ModalsProvider`.
+  - When the user **scrolls the page** into another section, the scroll spy updates the active pill and the row glides horizontally to keep it visible (`revealCategory` is a no-op when the pill is already fully inside the row, so it never fights manual row scrolling).
+- While the page is gliding to a just-clicked category, that pill stays highlighted (no flicker through intermediate sections); manual wheel/touch/keyboard scrolling or the end of the scroll releases the pin and the spy takes over again.
+- `revealCategory` computes the viewport delta between pill and row, so it works with RTL scroll models; it respects `prefers-reduced-motion` (instant jump) and only `scrollBy`s the category row itself.
+
+## Back-to-top button
+
+- `src/components/ScrollToTop.jsx` (mounted globally in `layout.js`, so it works on `/` and `/menu`) renders a 44px circular button pinned 20px above the viewport bottom, aligned to the end (left in RTL) edge of the centered page column.
+- It only shows up after the page has been scrolled down past `SHOW_AFTER_PX` (320px): it fades/slides/scales in with a 300ms ease-out transition and hides again once back near the top. While hidden it has `opacity: 0`, `pointer-events: none`, `aria-hidden="true"` and `tabIndex={-1}`, so it never intercepts clicks or keyboard focus.
+- Clicking it (or Enter/Space when focused) scrolls smoothly to the top. With `prefers-reduced-motion: reduce` it uses `behavior: 'instant'` (because the global `scroll-behavior: smooth` on `<html>` would otherwise animate `auto`) and disables its own transition.
+- Styling matches the category pills: light = solid wine `#921f1c` with a white up arrow; dark = maroon `night-750` with coral border and coral arrow; `hover:brightness` and `active:scale-95` provide feedback. `z-30` keeps it beneath the search/side overlays (`z-40`) and bottom sheet (`z-50`).
+- The icon is `ArrowUpIcon` (Tabler "arrow-up" outline) added to `Icons.jsx`; accessible name/tooltip is `بازگشت به بالا`.
+
+## Verification (against the live site)
+
+Headless Chrome (Playwright, same viewport / DPR) was used to screenshot both sites and diff them:
+
+| Check | Result |
+| --- | --- |
+| `/` and `/menu` `scrollHeight` @ 800×600, 700×700, 390×844, 1280×800 | identical |
+| `innerText` of both pages | identical |
+| Initial viewport screenshots (home/menu, 800×600) | 0 differing pixels |
+| Full-page screenshots | ≤ 0.032 % differing pixels (image resampling / glyph antialiasing only) |
+| Drawer, search (empty / <3 chars / `لاته` / `شیک` / no match / closed), category sheet, category clicks, hash deep link (`/menu#cake`), nav search | screenshots match within antialiasing noise; states and scroll offsets identical |
+| Category → `/menu#id` scroll offsets (`brewed-coffee` 1552, `brunch` 13660, `coffee` 164, `#cake` 10444) | identical |
+| History back/forward after category click | back → top, forward → hash target; clicked state differs by 2px scroll rounding (11516 vs 11514) |
