@@ -1,17 +1,14 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { MoonIcon, SunIcon } from './Icons';
 
 const STORAGE_KEY = 'theme';
-// Matches the transition duration in globals.css.
-const TRANSITION_MS = 320;
 
 // Single header button that switches between light and dark themes.
 // The visible icon always reflects the current theme: sun = light, moon = dark.
+// The switch is intentionally instant (no color transition or icon animation).
 export default function ThemeToggle() {
-  const timerRef = useRef(null);
-
   // Keep other open tabs in sync when the theme is toggled somewhere else.
   useEffect(() => {
     const onStorage = (event) => {
@@ -19,29 +16,11 @@ export default function ThemeToggle() {
       applyTheme(event.newValue === 'dark', false);
     };
     window.addEventListener('storage', onStorage);
-    return () => {
-      window.removeEventListener('storage', onStorage);
-      clearTimeout(timerRef.current);
-    };
+    return () => window.removeEventListener('storage', onStorage);
   }, []);
 
   const applyTheme = (isDark, persist) => {
-    const root = document.documentElement;
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    // Enable color transitions only for the duration of the switch, so normal
-    // interactions stay instant and only elements that actually change color
-    // are repainted/animated. Removed afterwards to avoid global transition cost.
-    if (!reduceMotion) {
-      root.classList.add('theme-transition');
-      clearTimeout(timerRef.current);
-      timerRef.current = setTimeout(() => {
-        root.classList.remove('theme-transition');
-        timerRef.current = null;
-      }, TRANSITION_MS);
-    }
-
-    root.classList.toggle('dark', isDark);
+    document.documentElement.classList.toggle('dark', isDark);
 
     if (persist) {
       try {
@@ -65,8 +44,8 @@ export default function ThemeToggle() {
       aria-label="تغییر حالت تاریک و روشن"
       title="تغییر حالت تاریک و روشن"
     >
-      <SunIcon className="col-start-1 row-start-1 text-2xl transition-all duration-300 ease-out dark:rotate-90 dark:scale-0 dark:opacity-0 motion-reduce:transition-none" />
-      <MoonIcon className="col-start-1 row-start-1 text-2xl -rotate-90 scale-0 opacity-0 transition-all duration-300 ease-out dark:rotate-0 dark:scale-100 dark:opacity-100 motion-reduce:transition-none" />
+      <SunIcon className="col-start-1 row-start-1 text-2xl dark:hidden" />
+      <MoonIcon className="col-start-1 row-start-1 hidden text-2xl dark:block" />
     </button>
   );
 }

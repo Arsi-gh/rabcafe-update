@@ -144,7 +144,7 @@ export default function MenuNav() {
   };
 
   return (
-    <nav className="py-3 space-y-2 items-center sticky top-2 right-0 transition-all duration-300 rounded-xl shadow-lg dark:shadow-black/40 bg-slate-50/90 dark:bg-night-850 border border-zinc-200 dark:border-night-700 backdrop-blur-2xl z-40">
+    <nav className="py-3 space-y-2 items-center sticky top-2 right-0 rounded-xl shadow-lg dark:shadow-black/40 bg-slate-50/90 dark:bg-night-850 border border-zinc-200 dark:border-night-700 backdrop-blur-2xl z-40">
       <div className="px-3 pb-2 flex gap-1.5 items-center text-2xl">
         <Link href="/">
           <ArrowBackUpIcon className="-scale-x-100" />

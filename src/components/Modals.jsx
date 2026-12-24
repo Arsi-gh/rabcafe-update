@@ -25,7 +25,7 @@ export const useModals = () => useContext(ModalsContext);
 // Active (light): solid wine fill with white label + icon.
 // Active (dark): warm maroon pill with coral border/label/icon.
 
-const categoryButtonClass = 'cursor-pointer z-20 shadow-md dark:shadow-black/40 border min-w-fit p-2 rounded-lg flex gap-2 items-center text-sm transition-all duration-300';
+const categoryButtonClass = 'cursor-pointer z-20 shadow-md dark:shadow-black/40 border min-w-fit p-2 rounded-lg flex gap-2 items-center text-sm';
 const categoryIdleClass = 'bg-zinc-50 border-zinc-200 text-neutral-700 dark:bg-night-800 dark:border-night-700 dark:text-night-300';
 const categoryActiveClass = 'bg-wine border-wine text-white dark:bg-night-750 dark:border-coral dark:text-coral';
 const categoryIconIdleClass = 'text-wine dark:text-coral';
@@ -110,7 +110,7 @@ function SearchOverlay() {
 
   return (
     <section
-      className={`bg-white dark:bg-night-950 z-40 h-screen w-screen fixed top-0 transition-all duration-300 ${
+      className={`bg-white dark:bg-night-950 z-40 h-screen w-screen fixed top-0 transition-[right] duration-300 ${
         displaySearch ? 'right-0' : 'right-[100%]'
       }`}
     >
@@ -126,7 +126,7 @@ function SearchOverlay() {
           ref={inputRef}
           type="text"
           placeholder="جست و جو"
-          className="w-full p-3 bg-zinc-100 dark:bg-night-900 dark:text-night-300 dark:placeholder-night-400 rounded-xl border border-zinc-200 dark:border-night-700 focus:bg-white dark:focus:bg-night-850 focus:shadow-lg transition-all outline-none"
+          className="w-full p-3 bg-zinc-100 dark:bg-night-900 dark:text-night-300 dark:placeholder-night-400 rounded-xl border border-zinc-200 dark:border-night-700 focus:bg-white dark:focus:bg-night-850 focus:shadow-lg transition-shadow outline-none"
         />
         <div className="h-full overflow-y-scroll pb-6 space-y-3">
           {results === null && (
@@ -156,7 +156,7 @@ function Sidebar() {
         }`}
       ></div>
       <section
-        className={`h-screen w-56 fixed top-0 z-40 bg-white dark:bg-night-950 transition-all duration-300 ${
+        className={`h-screen w-56 fixed top-0 z-40 bg-white dark:bg-night-950 transition-[right] duration-300 ${
           displaySidebar ? 'right-0' : '-right-56'
         }`}
       >
@@ -221,7 +221,7 @@ function CategorySheet() {
         }`}
       ></div>
       <div
-        className={`w-full sm:w-[630px] space-y-3 bg-white dark:bg-night-950 z-50 fixed left-1/2 transform -translate-x-1/2 max-sm:max-h-[70%] rounded-t-3xl text-sm  transition-all duration-300 overflow-auto ${
+        className={`w-full sm:w-[630px] space-y-3 bg-white dark:bg-night-950 z-50 fixed left-1/2 transform -translate-x-1/2 max-sm:max-h-[70%] rounded-t-3xl text-sm transition-[bottom] duration-300 overflow-auto ${
           displayCategory ? 'bottom-0' : '-bottom-full'
         }`}
       >

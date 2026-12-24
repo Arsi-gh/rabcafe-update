@@ -23,7 +23,7 @@ export default function RootLayout({ children }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="max-w-screen-sm mx-auto p-2 bg-white dark:bg-night-950 dark:text-night-300 transition-colors duration-300">
+      <body className="max-w-screen-sm mx-auto p-2 bg-white dark:bg-night-950 dark:text-night-300">
         <ModalsProvider>
           {children}
           <ScrollToTop />
