@@ -1,4 +1,7 @@
+'use client';
+
 import { toPersianDigits } from '@/lib/format';
+import { useModals } from './Modals';
 
 const itemImageClass =
   'z-10 sm:size-32 size-28 rounded-xl grid place-content-center relative overflow-hidden';
@@ -68,9 +71,27 @@ export function CategoryHeading({ headerId, name, engName }) {
 }
 
 // One menu card. Either a single price or a list of options (variant — price).
+// Clicking/tapping the card opens the item detail modal (see Modals.jsx).
 export function MenuItem({ img, name, desc, price, options }) {
+  const { openItem } = useModals();
+
+  const open = () => openItem({ img, name, desc, price, options });
+  const onKeyDown = (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      open();
+    }
+  };
+
   return (
-    <figure className="p-2 border border-zinc-200 dark:border-night-700 dark:bg-night-900 rounded-xl flex gap-3 relative overflow-hidden">
+    <figure
+      role="button"
+      tabIndex={0}
+      onClick={open}
+      onKeyDown={onKeyDown}
+      aria-label={`مشاهده جزئیات ${name}`}
+      className="p-2 border border-zinc-200 dark:border-night-700 dark:bg-night-900 rounded-xl flex gap-3 relative overflow-hidden cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-wine dark:focus-visible:outline-coral"
+    >
       <ItemImage img={img} name={name} />
       <figcaption className="flex-1 flex flex-col gap-1">
         <span className="flex justify-between items-center">

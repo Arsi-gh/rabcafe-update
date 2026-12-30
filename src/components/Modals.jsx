@@ -37,10 +37,34 @@ const searchResultImageClass =
 const searchResultFallbackClass =
   'border-2 border-red-900/10 dark:border-night-600 rounded-xl sm:size-32 size-28 grid place-content-center shadow-xl shadow-red-950/15 dark:shadow-black/40 dark:bg-night-800';
 
+// Larger picture used inside the item detail modal.
+const itemModalImageClass =
+  'z-10 size-32 sm:size-44 shrink-0 rounded-xl grid place-content-center relative overflow-hidden';
+const itemModalFallbackClass =
+  'border-2 border-red-900/10 dark:border-night-600 size-32 sm:size-44 shrink-0 rounded-xl grid place-content-center shadow-xl shadow-red-950/15 dark:shadow-black/40 dark:bg-night-800';
+
 // Single search result card (figure). Used only inside the search overlay.
-function SearchResult({ img, name, desc, price }) {
+// Clicking a result closes the search panel and opens the item detail modal.
+function SearchResult({ img, name, desc, price, options }) {
+  const { openItem } = useModals();
+
+  const open = () => openItem({ img, name, desc, price, options });
+  const onKeyDown = (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      open();
+    }
+  };
+
   return (
-    <figure className="p-2 border border-zinc-200 dark:border-night-700 dark:bg-night-900 rounded-xl flex gap-3 relative overflow-hidden">
+    <figure
+      role="button"
+      tabIndex={0}
+      onClick={open}
+      onKeyDown={onKeyDown}
+      aria-label={`مشاهده جزئیات ${name}`}
+      className="p-2 border border-zinc-200 dark:border-night-700 dark:bg-night-900 rounded-xl flex gap-3 relative overflow-hidden cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-wine dark:focus-visible:outline-coral"
+    >
       {img ? (
         <div className={searchResultImageClass}>
           <img
@@ -260,10 +284,152 @@ function CategorySheet() {
   );
 }
 
+// Item detail bottom sheet, opened by clicking/tapping any menu card or search
+// result. Shows a bigger picture next to the name, price, description and any
+// variant list, in the same bottom-sheet style as the category sheet.
+function ItemModal() {
+  const { selectedItem, displayItem, closeItem } = useModals();
+  const sheetRef = useRef(null);
+  const closeRef = useRef(null);
+
+  useEffect(() => {
+    if (!displayItem) return;
+    // Always open scrolled to the top, even if the previous item was scrolled.
+    if (sheetRef.current) sheetRef.current.scrollTop = 0;
+    closeRef.current?.focus({ preventScroll: true });
+
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') closeItem();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+    // closeItem is recreated on every provider render; opening/closing is
+    // driven by displayItem / selectedItem, so those are the real deps.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [displayItem, selectedItem]);
+
+  const item = selectedItem;
+
+  return (
+    <>
+      <div
+        onClick={closeItem}
+        aria-hidden="true"
+        className={`w-screen h-screen fixed top-0 left-0 bg-neutral-800/40 dark:bg-black/60 z-50 ${
+          displayItem ? 'scale-100' : 'scale-0'
+        }`}
+      ></div>
+      <section
+        ref={sheetRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={item ? 'item-modal-title' : undefined}
+        aria-hidden={!displayItem}
+        inert={displayItem ? undefined : true}
+        className={`w-full sm:w-[630px] bg-white dark:bg-night-950 z-50 fixed left-1/2 transform -translate-x-1/2 rounded-t-3xl text-sm transition-[bottom] duration-300 max-h-[85vh] overflow-auto ${
+          displayItem ? 'bottom-0' : '-bottom-full'
+        }`}
+      >
+        {item && (
+          <>
+            <div className="w-full py-4 sm:px-6 px-4 text-base sm:text-lg flex justify-between items-center rounded-t-3xl border-b border-zinc-300 dark:border-night-700 sticky top-0 left-0 bg-white/90 dark:bg-night-950/90 backdrop-blur-xl z-40">
+              <p id="item-modal-title" className="font-bold text-neutral-800 dark:text-night-300">
+                {item.name}
+              </p>
+              <button
+                ref={closeRef}
+                type="button"
+                onClick={closeItem}
+                aria-label="بستن"
+                title="بستن"
+                className="cursor-pointer text-3xl leading-none grid place-content-center"
+              >
+                <CloseIcon />
+              </button>
+            </div>
+
+            <div className="p-4 sm:p-6">
+              <div className="flex gap-3 sm:gap-4">
+                {/* In RTL the first child sits on the right, like the reference. */}
+                {item.img ? (
+                  <div className={itemModalImageClass}>
+                    <img
+                      className="w-full h-full absolute top-0 left-0 object-cover z-10"
+                      width="500"
+                      height="500"
+                      src={item.img}
+                      alt={item.name + 'pic'}
+                    />
+                    {/* Same flat low dark layer over menu photos, dark mode only. */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 z-20 dark:bg-black/20"
+                    />
+                  </div>
+                ) : (
+                  <div className={itemModalFallbackClass}>
+                    <img
+                      className="w-20 sm:w-28 dark:invert"
+                      width="500"
+                      height="500"
+                      src="/images/logo-no-bg.png"
+                      alt="cafe-logo"
+                    />
+                  </div>
+                )}
+
+                <div className="flex-1 min-w-0 flex flex-col gap-2">
+                  <div className="flex justify-between items-start gap-2">
+                    <h2 className="font-bold text-neutral-800 dark:text-night-300 sm:text-lg">
+                      {item.name}
+                    </h2>
+                    {item.price && (
+                      <b className="sm:text-xl text-red-800 dark:text-coral whitespace-nowrap">
+                        {toPersianDigits(item.price)}
+                      </b>
+                    )}
+                  </div>
+
+                  {item.desc && (
+                    <p className="text-sm leading-7 text-neutral-600 dark:text-night-400 max-sm:text-xs">
+                      {item.desc}
+                    </p>
+                  )}
+
+                  {item.options && (
+                    <div className="w-full mt-1 space-y-2 text-sm">
+                      {item.options.map((option) => (
+                        <div key={option.id} className="flex gap-2 items-center">
+                          <p className="dark:text-night-300">{option.key}</p>
+                          <span className="flex-1 border-t border-zinc-200 dark:border-night-400/40 border-dashed"></span>
+                          <b className="sm:text-base text-red-800 dark:text-coral">
+                            {toPersianDigits(option.value)}
+                          </b>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+      </section>
+    </>
+  );
+}
+
 export function ModalsProvider({ children }) {
   const [displaySearch, setDisplaySearch] = useState(false);
   const [displaySidebar, setDisplaySidebar] = useState(false);
   const [displayCategory, setDisplayCategory] = useState(false);
+  // Item detail modal: `selectedItem` stays set while the sheet slides out so
+  // its content does not disappear mid-animation.
+  const [displayItem, setDisplayItem] = useState(false);
+  const [selectedItem, setSelectedItem] = useState(null);
+  // Element that opened the modal; focus returns to it on close if it is still
+  // on screen (e.g. not a search result hidden behind the search overlay).
+  const itemTriggerRef = useRef(null);
   // Currently active category (scroll spy / last selected). Shared with the
   // bottom sheet so its matching button gets the active pill style too.
   const [activeCategory, setActiveCategory] = useState(categoryOrder[0]);
@@ -277,13 +443,35 @@ export function ModalsProvider({ children }) {
     setCategoryTarget((prev) => ({ id, nonce: (prev?.nonce ?? 0) + 1 }));
   };
 
+  const openItem = (item) => {
+    itemTriggerRef.current = typeof document !== 'undefined' ? document.activeElement : null;
+    setSelectedItem(item);
+    setDisplayItem(true);
+    // The detail modal is topmost: close the other overlays first.
+    setDisplaySearch(false);
+    setDisplaySidebar(false);
+    setDisplayCategory(false);
+  };
+
+  const closeItem = () => {
+    setDisplayItem(false);
+    const trigger = itemTriggerRef.current;
+    itemTriggerRef.current = null;
+    if (!trigger || !document.contains(trigger) || typeof trigger.focus !== 'function') return;
+    // Only restore focus if the trigger is still visible in the viewport.
+    const rect = trigger.getBoundingClientRect();
+    const inView =
+      rect.bottom > 0 && rect.top < window.innerHeight && rect.right > 0 && rect.left < window.innerWidth;
+    if (inView) trigger.focus({ preventScroll: true });
+  };
+
   useEffect(() => {
-    if (displaySearch || displaySidebar || displayCategory) {
+    if (displaySearch || displaySidebar || displayCategory || displayItem) {
       document.body.classList.add('hidden-overflow');
     } else {
       document.body.classList.remove('hidden-overflow');
     }
-  }, [displaySearch, displaySidebar, displayCategory]);
+  }, [displaySearch, displaySidebar, displayCategory, displayItem]);
 
   return (
     <ModalsContext.Provider
@@ -298,12 +486,17 @@ export function ModalsProvider({ children }) {
         selectCategory,
         activeCategory,
         setActiveCategory,
+        displayItem,
+        selectedItem,
+        openItem,
+        closeItem,
       }}
     >
       {children}
       <SearchOverlay />
       <Sidebar />
       <CategorySheet />
+      <ItemModal />
     </ModalsContext.Provider>
   );
 }

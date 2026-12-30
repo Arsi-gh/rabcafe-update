@@ -1,6 +1,6 @@
 # RÁB CAFÉ — رَّب کافه (rebuild)
 
-Pixel-faithful rebuild of <https://rabcafe.ir/> (`/` and `/menu`) with **Next.js (App Router, plain JavaScript)** and **Tailwind CSS v4**. No TypeScript, no added or changed content, no extra features.
+Pixel-faithful rebuild of <https://rabcafe.ir/> (`/` and `/menu`) with **Next.js (App Router, plain JavaScript)** and **Tailwind CSS v4**. No TypeScript, no added or changed content; the only additions are the documented UI features below (theme toggle, category sync, item detail modal, back-to-top button).
 
 ## Run
 
@@ -33,9 +33,9 @@ app/
 src/
   components/
     Header.jsx       hamburger / logo / theme toggle
-    Modals.jsx       search panel, side drawer, category bottom sheet + shared state
+    Modals.jsx       search panel, side drawer, category bottom sheet, item detail modal + shared state
     MenuNav.jsx      sticky menu nav (back, search, grid button, scroll-spy category row)
-    MenuItem.jsx     category heading + menu cards
+    MenuItem.jsx     category heading + clickable menu cards
     Footer.jsx       shared footer
     Icons.jsx        exact SVG icons of the original site
   data/
@@ -77,6 +77,13 @@ src/
   - When the user **scrolls the page** into another section, the scroll spy updates the active pill and the row glides horizontally to keep it visible (`revealCategory` is a no-op when the pill is already fully inside the row, so it never fights manual row scrolling).
 - While the page is gliding to a just-clicked category, that pill stays highlighted (no flicker through intermediate sections); manual wheel/touch/keyboard scrolling or the end of the scroll releases the pin and the spy takes over again.
 - `revealCategory` computes the viewport delta between pill and row, so it works with RTL scroll models; it respects `prefers-reduced-motion` (instant jump) and only `scrollBy`s the category row itself.
+
+## Item detail modal
+
+- Every menu card (`MenuItem.jsx`) and every search result is a keyboard-focusable button (`role="button"`, `tabIndex={0}`) that opens an **item detail bottom sheet** (`ItemModal` in `Modals.jsx`), styled after the provided reference: `sm:w-[630px]` centered sheet sliding up from the bottom (300ms `bottom` transition), rounded top corners (`rounded-t-3xl`), dimmed backdrop, and a sticky header with the item name on the right and a close button on the left.
+- The body shows a **larger picture** (`size-32 sm:size-44`, rounded, with the same dark-mode-only flat `bg-black/20` overlay as the cards) on the right and the details on the left: bold name, price in wine red/coral, description, and the dashed-leader option list for items with variants. Items without a photo (and without a price) show the enlarged café logo tile.
+- State lives in `ModalsProvider` (`displayItem`, `selectedItem`, `openItem`, `closeItem`); the modal stays mounted and keeps its content while sliding out. Opening it closes the search panel / drawer / category sheet, and `/menu` gets `hidden-overflow` while it is open.
+- Closing works via the X button, the backdrop, or `Escape`; the sheet is `inert` and `aria-hidden` while closed. Focus moves to the close button on open and returns to the triggering card on close when that card is still in the viewport. Clicking a search result closes the search panel and opens the same item modal.
 
 ## Back-to-top button
 
