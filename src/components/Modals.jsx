@@ -39,9 +39,9 @@ const searchResultFallbackClass =
 
 // Larger picture used inside the item detail modal.
 const itemModalImageClass =
-  'z-10 size-32 sm:size-44 shrink-0 rounded-xl grid place-content-center relative overflow-hidden';
+  'z-10 size-38 sm:size-44 shrink-0 rounded-xl grid place-content-center relative overflow-hidden';
 const itemModalFallbackClass =
-  'border-2 border-red-900/10 dark:border-night-600 size-32 sm:size-44 shrink-0 rounded-xl grid place-content-center shadow-xl shadow-red-950/15 dark:shadow-black/40 dark:bg-night-800';
+  'border-2 border-red-900/10 dark:border-night-600 size-38 sm:size-44 shrink-0 rounded-xl grid place-content-center shadow-xl shadow-red-950/15 dark:shadow-black/40 dark:bg-night-800';
 
 // Single search result card (figure). Used only inside the search overlay.
 // Clicking a result closes the search panel and opens the item detail modal.
@@ -102,6 +102,21 @@ function SearchResult({ img, name, desc, price, options }) {
           )}
         </span>
         <p className="text-sm text text-neutral-600 dark:text-night-400 max-sm:text-xs h-full">{desc}</p>
+        {/* Multi-price items have no single price: list every variant + price
+            with the same dashed leader used on the menu cards. */}
+        {options && (
+          <div className="w-full mt-2 space-y-1 text-sm">
+            {options.map((option) => (
+              <div key={option.id} className="flex gap-2 items-center">
+                <p className="dark:text-night-300">{option.key}</p>
+                <span className="flex-1 border-t border-zinc-200 dark:border-night-400/40 border-dashed"></span>
+                <b className="sm:text-base text-red-800 dark:text-coral">
+                  {toPersianDigits(option.value)}
+                </b>
+              </div>
+            ))}
+          </div>
+        )}
       </figcaption>
     </figure>
   );
@@ -369,7 +384,7 @@ function ItemModal() {
                 ) : (
                   <div className={itemModalFallbackClass}>
                     <img
-                      className="w-20 sm:w-28 dark:invert"
+                      className="w-16 sm:w-20 dark:invert"
                       width="500"
                       height="500"
                       src="/images/logo-no-bg.png"
@@ -384,7 +399,7 @@ function ItemModal() {
                       {item.name}
                     </h2>
                     {item.price && (
-                      <b className="sm:text-xl text-red-800 dark:text-coral whitespace-nowrap">
+                      <b className="sm:text-xl text-base text-red-800 dark:text-coral whitespace-nowrap">
                         {toPersianDigits(item.price)}
                       </b>
                     )}
